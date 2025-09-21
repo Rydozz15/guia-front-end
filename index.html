@@ -90,7 +90,7 @@
                     {
                         hours: "1-2",
                         title: "Fundamentos de HTML",
-                        topics: ["¿Qué es HTML?", "Anatomía de un elemento HTML (etiquetas, atributos)", "Estructura básica de un documento (`<!DOCTYPE>`, `<html>`, `<head>`, `<body>`)", "Etiquetas de texto (`<h1>` a `<h6>`, `<p>`, `<strong>`, `<em>`)", "Listas (`<ul>`, `<ol>`, `<li>`)", "Enlaces (`<a>`) e imágenes (`<img>`)."],
+                        topics: ["¿Qué es HTML?", "Anatomía de un elemento HTML (etiquetas, atributos)", "Estructura básica de un documento (`!DOCTYPE`, `html`, `head`, `body`)", "Etiquetas de texto (`h1` a `h6`, `p`, `strong`, `em`)", "Listas (`ul`, `ol`, `li`)", "Enlaces (`a`) e imágenes (`img`)."],
                         resources: [
                             { type: "Tutorial Escrito", text: "MDN - Primeros pasos con HTML", url: "https://developer.mozilla.org/es/docs/Learn/HTML/Introduction_to_HTML/Getting_started" },
                             { type: "Video", text: "Curso HTML de HolaMundo (hasta 45min)", url: "https://www.youtube.com/watch?v=kN1S_bO2YFQ" }
@@ -99,7 +99,7 @@
                     {
                         hours: "3-4",
                         title: "HTML Semántico y Formularios",
-                        topics: ["¿Qué es el HTML semántico?", "Etiquetas estructurales (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>`)", "Introducción a formularios (`<form>`, `<input>`, `<label>`, `<textarea>`, `<button>`)."],
+                        topics: ["¿Qué es el HTML semántico?", "Etiquetas estructurales (`header`, `nav`, `main`, `section`, `article`, `aside`, `footer`)", "Introducción a formularios (`form`, `input`, `label`, `textarea`, `button`)."],
                         resources: [
                              { type: "Tutorial Escrito", text: "MDN - HTML Semántico", url: "https://developer.mozilla.org/es/docs/Glossary/Semantics#html_sem%C3%A1ntico" },
                             { type: "Video", text: "Formularios HTML de midudev", url: "https://www.youtube.com/watch?v=eSeXo_3-s5A" }
@@ -108,9 +108,9 @@
                 ],
                 verification: {
                     questions: [
-                        "¿Para qué sirve la etiqueta `<head>` y qué tipo de información contiene?",
-                        "¿Cuál es la diferencia semántica entre un `<section>` y un `<div>`?",
-                        "¿Qué atributo del `<a>` es obligatorio para que el enlace funcione?"
+                        "¿Para qué sirve la etiqueta `head` y qué tipo de información contiene?",
+                        "¿Cuál es la diferencia semántica entre un `section` y un `div`?",
+                        "¿Qué atributo del `a` es obligatorio para que el enlace funcione?"
                     ],
                     task: {
                         title: "Proyecto v0.1",
@@ -457,7 +457,7 @@
                         <div>
                             <h5 class="font-semibold mb-2 text-slate-600">Tópicos:</h5>
                             <ul class="list-disc list-inside space-y-1 text-slate-600">
-                                ${session.topics.map(topic => `<li>${topic}</li>`).join('')}
+                                ${session.topics.map(topic => `li>${topic}</li`).join('')}
                             </ul>
                         </div>
                         <div>
@@ -467,8 +467,8 @@
                                     <a href="${res.url}" target="_blank" rel="noopener noreferrer" class="flex items-center p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors">
                                         <div class="mr-3 flex-shrink-0">
                                             ${res.type === 'Video' ? 
-                                            `<svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>` : 
-                                            `<svg class="w-6 h-6 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>`
+                                            `svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg` : 
+                                            `svg class="w-6 h-6 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg`
                                             }
                                         </div>
                                         <span class="text-sm font-medium text-slate-700">${res.text}</span>
@@ -488,7 +488,7 @@
                         <div class="mb-6">
                             <h4 class="font-semibold text-slate-700 mb-2">Preguntas de Verificación:</h4>
                             <ul class="space-y-2 text-slate-600 list-decimal list-inside">
-                                ${dayData.verification.questions.map(q => `<li>${q}</li>`).join('')}
+                                ${dayData.verification.questions.map(q => `li>${q}</li`).join('')}
                             </ul>
                         </div>
                     ` : ''}
@@ -557,10 +557,10 @@
                     " data-day-index="${index}">
                         <div class="flex-shrink-0 mr-3">
                             ${isCompleted ? 
-                                `<svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>` : 
-                                `<div class="w-5 h-5 border-2 ${isActive ? 'border-blue-300' : 'border-slate-300'} rounded-full flex items-center justify-center">
+                                `svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg` : 
+                                `div class="w-5 h-5 border-2 ${isActive ? 'border-blue-300' : 'border-slate-300'} rounded-full flex items-center justify-center">
                                     <span class="text-xs ${isActive ? 'text-blue-600 font-semibold' : 'text-slate-500'}">${day.day}</span>
-                                 </div>`}
+                                 </div`}
                         </div>
                         <span class="flex-1">${day.title.split(' - ')[0]}</span>
                     </button>
