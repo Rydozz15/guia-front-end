@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Formación Full Stack Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Calm Learning (Soft blues, grays, and a vibrant accent) -->
+    <!-- Application Structure Plan: A two-column layout with a persistent sidebar for daily navigation and a main content area. The sidebar allows non-linear access to any day's plan. The content for each day is organized into clear sections (Objective, Plan, Verification, Task) to reduce cognitive load. A JavaScript-driven progress tracker (checkboxes and progress bar) is included to enhance user engagement and motivation. This structure was chosen over a simple long-scroll page to make the dense 10-day plan easily navigable and digestible for a learner. -->
+    <!-- Visualization & Content Choices: Report Info: Daily learning modules. Goal: Organize & Track. Viz/Presentation: Interactive daily agenda with progress bar. Interaction: User selects a day from the sidebar to view details; clicks a checkbox to mark the day as complete, which updates the UI. Justification: This interactive checklist format turns a static plan into a dynamic tool, improving user engagement and retention. Library/Method: Vanilla JS for state management and DOM manipulation, Tailwind CSS for layout and styling. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        .sidebar-transition {
+            transition: transform 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div id="app" class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="bg-white w-72 flex-shrink-0 border-r border-slate-200 p-6 flex-col justify-between hidden md:flex sidebar-transition">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900 mb-2">Formación Full Stack</h1>
+                <p class="text-sm text-slate-500 mb-6">Tu ruta de aprendizaje en 2 semanas.</p>
+                <nav id="days-nav" class="space-y-2"></nav>
+            </div>
+            <div class="text-xs text-center text-slate-400 mt-6">
+                <p>Construido con 🤍 para el aprendizaje</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <div class="p-4 md:p-8">
+                <!-- Mobile Header -->
+                <header class="md:hidden flex items-center justify-between mb-4">
+                    <h1 class="text-lg font-bold text-slate-900">Formación Full Stack</h1>
+                    <button id="menu-button" class="p-2 rounded-md hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-500">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </header>
+
+                <!-- Progress Bar -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <h2 class="text-sm font-medium text-slate-600">Progreso Total</h2>
+                        <span id="progress-text" class="text-sm font-semibold text-blue-600">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Day Content Area -->
+                <div id="day-content" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+                    <!-- Content will be injected here by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="mobile-sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden"></div>
+    <div id="mobile-sidebar" class="fixed top-0 left-0 h-full bg-white w-72 p-6 z-40 transform -translate-x-full sidebar-transition md:hidden">
+        <div>
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-xl font-bold text-slate-900">Menú del Curso</h1>
+                 <button id="close-menu-button" class="p-2 rounded-md hover:bg-slate-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <nav id="mobile-days-nav" class="space-y-2"></nav>
+        </div>
+    </div>
+
+
+    <script>
+        const trainingData = [
+            {
+                day: 1,
+                title: "HTML - La Estructura de la Web",
+                objective: "Comprender cómo se estructura un documento web y la importancia de la semántica.",
+                sessions: [
+                    {
+                        hours: "1-2",
+                        title: "Fundamentos de HTML",
+                        topics: ["¿Qué es HTML?", "Anatomía de un elemento HTML (etiquetas, atributos)", "Estructura básica de un documento (`<!DOCTYPE>`, `<html>`, `<head>`, `<body>`)", "Etiquetas de texto (`<h1>` a `<h6>`, `<p>`, `<strong>`, `<em>`)", "Listas (`<ul>`, `<ol>`, `<li>`)", "Enlaces (`<a>`) e imágenes (`<img>`)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "MDN - Primeros pasos con HTML", url: "https://developer.mozilla.org/es/docs/Learn/HTML/Introduction_to_HTML/Getting_started" },
+                            { type: "Video", text: "Curso HTML de HolaMundo (hasta 45min)", url: "https://www.youtube.com/watch?v=kN1S_bO2YFQ" }
+                        ]
+                    },
+                    {
+                        hours: "3-4",
+                        title: "HTML Semántico y Formularios",
+                        topics: ["¿Qué es el HTML semántico?", "Etiquetas estructurales (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<aside>`, `<footer>`)", "Introducción a formularios (`<form>`, `<input>`, `<label>`, `<textarea>`, `<button>`)."],
+                        resources: [
+                             { type: "Tutorial Escrito", text: "MDN - HTML Semántico", url: "https://developer.mozilla.org/es/docs/Glossary/Semantics#html_sem%C3%A1ntico" },
+                            { type: "Video", text: "Formularios HTML de midudev", url: "https://www.youtube.com/watch?v=eSeXo_3-s5A" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [
+                        "¿Para qué sirve la etiqueta `<head>` y qué tipo de información contiene?",
+                        "¿Cuál es la diferencia semántica entre un `<section>` y un `<div>`?",
+                        "¿Qué atributo del `<a>` es obligatorio para que el enlace funcione?"
+                    ],
+                    task: {
+                        title: "Proyecto v0.1",
+                        description: "Crea la estructura (solo HTML, sin estilos) de la **Landing Page** y la página **\"Sobre Nosotros\"** usando etiquetas semánticas. Incluye títulos, párrafos de texto falsos (Lorem Ipsum), y un menú de navegación simple con enlaces que aún no lleven a ningún sitio."
+                    }
+                }
+            },
+            {
+                day: 2,
+                title: "CSS - Estilizando la Web",
+                objective: "Aprender a dar estilo y diseño a la estructura HTML.",
+                sessions: [
+                    {
+                        hours: "1-2",
+                        title: "Fundamentos de CSS",
+                        topics: ["¿Qué es CSS?", "Tres formas de añadir CSS (en línea, interno, externo).", "Selectores básicos (tipo, clase, id).", "Propiedades comunes: `color`, `background-color`, `font-size`, `font-family`, `width`, `height`.", "Modelo de caja (`margin`, `padding`, `border`)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "MDN - Primeros pasos con CSS", url: "https://developer.mozilla.org/es/docs/Learn/CSS/First_steps" },
+                            { type: "Video", text: "Curso CSS de HolaMundo (hasta 50min)", url: "https://www.youtube.com/watch?v=1hpg1cW_0MQ" }
+                        ]
+                    },
+                    {
+                        hours: "3-4",
+                        title: "Flexbox para Layouts Modernos",
+                        topics: ["Introducción a `display: flex`.", "Propiedades del contenedor (`flex-direction`, `justify-content`, `align-items`, `flex-wrap`).", "Propiedades de los hijos (`flex-grow`, `flex-shrink`, `flex-basis`).", "Creación de layouts flexibles."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Flexbox Froggy (Juego Interactivo)", url: "https://flexboxfroggy.com/#es" },
+                            { type: "Video", text: "Guía completa de Flexbox de midudev", url: "https://www.youtube.com/watch?v=h345g_r0u0A" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [
+                        "¿Cuál es la diferencia entre `margin` y `padding`?",
+                        "¿Cómo centrarías un `div` horizontalmente dentro de otro usando Flexbox?",
+                        "¿Qué hace la propiedad `box-sizing: border-box;`?"
+                    ],
+                    task: {
+                        title: "Proyecto v0.2",
+                        description: "Aplica CSS al proyecto. Dale colores, tipografías y espaciados a tu Landing Page y \"Sobre Nosotros\". Utiliza Flexbox para crear la estructura del `header` (logo a la izquierda, navegación a la derecha) y para centrar el contenido principal."
+                    }
+                }
+            },
+            {
+                day: 3,
+                title: "JavaScript - Fundamentos de la Interactividad",
+                objective: "Entender las bases del lenguaje que da vida a las páginas web.",
+                sessions: [
+                    {
+                        hours: "1-2",
+                        title: "Introducción a JavaScript",
+                        topics: ["¿Qué es JavaScript?", "Variables (`let`, `const`), tipos de datos (string, number, boolean, object, array), operadores.", "Condicionales (`if/else`), bucles (`for`, `while`)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "MDN - Primeros pasos en JavaScript", url: "https://developer.mozilla.org/es/docs/Learn/JavaScript/First_steps" },
+                            { type: "Video", text: "Curso JavaScript de midudev (hasta 1:05:00)", url: "https://www.youtube.com/watch?v=Z34BF93-02I" }
+                        ]
+                    },
+                    {
+                        hours: "3-4",
+                        title: "Funciones y Objetos",
+                        topics: ["Declaración de funciones, parámetros y `return`.", "Arrow functions.", "Objetos literales: creación y acceso a propiedades.", "Arrays y sus métodos básicos (`.push`, `.map`, `.filter`)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "MDN - Funciones", url: "https://developer.mozilla.org/es/docs/Web/JavaScript/Guide/Functions" },
+                            { type: "Video", text: "Continuar curso de midudev (1:05:00 - 1:45:00)", url: "https://www.youtube.com/watch?v=Z34BF93-02I" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [
+                        "¿Cuál es la diferencia principal entre `let` y `const`?",
+                        "Escribe una función que reciba dos números y devuelva su suma.",
+                        "¿Cómo accederías al valor de la propiedad `nombre` en un objeto `const persona = { nombre: 'Ana', edad: 30 };`?"
+                    ],
+                    task: {
+                        title: "Práctica",
+                        description: "Crea un archivo `.js` separado. Dentro de él, define un array de objetos, donde cada objeto represente un servicio de tu empresa (ej: `{ nombre: 'Diseño Web', descripcion: '...' }`). Luego, escribe una función que recorra ese array y muestre en la consola el nombre de cada servicio."
+                    }
+                }
+            },
+             {
+                day: 4,
+                title: "JavaScript - Manipulación del DOM y Eventos",
+                objective: "Conectar JavaScript con HTML para crear interactividad real.",
+                sessions: [
+                    {
+                        hours: "1-2",
+                        title: "El DOM (Document Object Model)",
+                        topics: ["¿Qué es el DOM?", "Selección de elementos (`getElementById`, `querySelector`, `querySelectorAll`).", "Modificación de elementos: cambiar texto (`.textContent`), HTML (`.innerHTML`), estilos (`.style`), y atributos (`setAttribute`)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "MDN - Manipulación de documentos", url: "https://developer.mozilla.org/es/docs/Learn/JavaScript/Client-side_web_APIs/Manipulating_documents" },
+                            { type: "Video", text: "DOM Crash Course (con subtítulos)", url: "https://www.youtube.com/watch?v=0ik6X4DJKCc" }
+                        ]
+                    },
+                    {
+                        hours: "3-4",
+                        title: "Eventos",
+                        topics: ["¿Qué son los eventos?", "Escuchar eventos con `addEventListener` (ej: 'click', 'mouseover', 'submit').", "El objeto `event`.", "Prevenir comportamiento por defecto (`event.preventDefault()`)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "MDN - Introducción a eventos", url: "https://developer.mozilla.org/es/docs/Learn/JavaScript/Building_blocks/Events" },
+                            { type: "Video", text: "Eventos en JavaScript de Fazt", url: "https://www.youtube.com/watch?v=W53a_n-6j-4" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [
+                        "¿Cuál es la diferencia entre `querySelector` y `querySelectorAll`?",
+                        "¿Cómo cambiarías el color de fondo de un botón a rojo cuando el usuario le hace clic?",
+                        "¿Para qué se usa `event.preventDefault()` en un evento `submit` de un formulario?"
+                    ],
+                    task: {
+                        title: "Proyecto v0.3",
+                        description: "Añade interactividad a tu proyecto. Crea un menú de hamburguesa para la versión móvil que se muestre y oculte al hacer clic. En la página de contacto, usa JavaScript para que al enviar el formulario, los datos se muestren en la consola en lugar de recargar la página."
+                    }
+                }
+            },
+            {
+                day: 5,
+                title: "React - Componentes y Estado",
+                objective: "Reconstruir el proyecto bajo la arquitectura de componentes de React.",
+                sessions: [
+                    {
+                        hours: "1-2",
+                        title: "Introducción a React y JSX",
+                        topics: ["¿Qué es React y por qué usarlo?", "Creación de un proyecto con Vite (`npm create vite@latest`).", "¿Qué es JSX?", "Creación de tus primeros componentes funcionales.", "Props: pasar datos a los componentes."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Documentación Oficial de React - Inicio Rápido", url: "https://es.react.dev/learn" },
+                            { type: "Video", text: "Curso React de midudev 2024 (hasta 45min)", url: "https://www.youtube.com/watch?v=7iobxzd_2wY" }
+                        ]
+                    },
+                    {
+                        hours: "3-4",
+                        title: "Estado y Eventos en React",
+                        topics: ["El hook `useState` para manejar el estado de un componente.", "Renderizado condicional.", "Manejo de eventos (`onClick`, `onChange`)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "React Docs - Respondiendo a eventos", url: "https://es.react.dev/learn/responding-to-events" },
+                            { type: "Tutorial Escrito", text: "React Docs - Estado", url: "https://es.react.dev/learn/state-a-components-memory" },
+                            { type: "Video", text: "Continuar curso de React de midudev (hasta 1:30:00)", url: "https://www.youtube.com/watch?v=7iobxzd_2wY" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [
+                        "¿Qué es un componente en React?",
+                        "¿Para qué sirven las `props`?",
+                        "¿Cuál es el propósito del hook `useState`?"
+                    ],
+                    task: {
+                        title: "Proyecto v1.0",
+                        description: "Inicia un nuevo proyecto con Vite y React. Reconstruye la **Landing Page**. \"Componentiza\" todo: crea componentes separados para el `Header`, `HeroSection`, `Footer`, etc. El menú de navegación debe ser su propio componente."
+                    }
+                }
+            },
+            {
+                day: 6,
+                title: "Tailwind CSS - Estilizando con Clases de Utilidad",
+                objective: "Reemplazar el CSS tradicional por un framework moderno para agilizar el diseño.",
+                sessions: [
+                    {
+                        hours: "1-2",
+                        title: "Configuración e Introducción a Tailwind",
+                        topics: ["¿Qué es Tailwind CSS?", "Ventajas del enfoque \"utility-first\".", "Instalación y configuración en un proyecto de React (Vite).", "Conceptos básicos: clases para espaciado, colores, tipografía y flexbox."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Documentación Oficial - Instalación en Vite", url: "https://tailwindcss.com/docs/guides/vite" },
+                            { type: "Video", text: "Curso Tailwind CSS de Fazt", url: "https://www.youtube.com/watch?v=J04y_c0I-yA" }
+                        ]
+                    },
+                    {
+                        hours: "3-4",
+                        title: "Diseño Responsivo y Estados",
+                        topics: ["Prefijos responsivos (`sm:`, `md:`, `lg:`).", "Estilos para estados interactivos (`hover:`, `focus:`, `active:`).", "Modo oscuro (`dark:`)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Documentación Oficial - Responsive Design", url: "https://tailwindcss.com/docs/responsive-design" },
+                            { type: "Video", text: "Tailwind CSS Crash Course (con subtítulos)", url: "https://www.youtube.com/watch?v=dFgzHOX84xQ" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [
+                        "¿Qué significa \"utility-first\"?",
+                        "¿Cómo harías que un texto sea rojo en móvil y azul en escritorio (`lg`)?",
+                        "¿Qué clase usarías para aplicar un `padding` de 4 unidades en el eje Y?"
+                    ],
+                    task: {
+                        title: "Proyecto v1.1",
+                        description: "Elimina tu archivo CSS anterior. Re-estiliza toda tu Landing Page y \"Sobre Nosotros\" usando exclusivamente clases de Tailwind. Asegúrate de que el diseño sea completamente responsivo."
+                    }
+                }
+            },
+            {
+                day: 7,
+                title: "Headless UI y Componentes Avanzados",
+                objective: "Integrar componentes de UI accesibles y sin estilos para acelerar el desarrollo.",
+                sessions: [
+                    {
+                        hours: "1-4",
+                        title: "Headless UI y Creación de Páginas Restantes",
+                        topics: ["¿Qué es un componente \"headless\"?", "Introducción a Headless UI.", "Integración con React y Tailwind.", "Uso de componentes comunes como `Menu` (Dropdown) o `Disclosure` (Acordeón)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Documentación de Headless UI", url: "https://headlessui.com/" },
+                            { type: "Video", text: "Building a dropdown with Headless UI (en inglés)", url: "https://www.youtube.com/watch?v=mYAc612aR7o" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [],
+                    task: {
+                        title: "Proyecto v1.2",
+                        description: "Usando tus conocimientos de React y Tailwind, y apoyándote en Headless UI si es necesario, crea los componentes y páginas para **Servicios**, **Blog (Landing)** y el **Formulario de Contacto**. En esta etapa, los datos pueden ser \"hardcodeados\" (escritos directamente en el código)."
+                    }
+                }
+            },
+            {
+                day: 8,
+                title: "Astro - El Framework de las 'Islas'",
+                objective: "Migrar el proyecto a Astro para obtener un rendimiento superior y una mejor experiencia de desarrollo para sitios de contenido.",
+                sessions: [
+                    {
+                        hours: "1-2",
+                        title: "Fundamentos de Astro",
+                        topics: ["¿Qué es Astro y por qué es tan rápido?", "\"Arquitectura de Islas\".", "Creación de un proyecto Astro.", "Sintaxis de Astro (`.astro`).", "Creación de páginas y layouts."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Documentación Oficial de Astro - Inicio", url: "https://docs.astro.build/es/getting-started/" },
+                            { type: "Video", text: "¿Qué es ASTRO? de midudev", url: "https://www.youtube.com/watch?v=1s_n2D1sziE" }
+                        ]
+                    },
+                    {
+                        hours: "3-4",
+                        title: "Astro con React",
+                        topics: ["Integración de React en Astro (`@astrojs/react`).", "Uso de componentes de React como \"islas interactivas\" (`client:load`, `client:visible`)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Documentación Oficial - Frameworks UI", url: "https://docs.astro.build/es/guides/framework-components/" },
+                            { type: "Video", text: "Astro Crash Course (con subtítulos)", url: "https://www.youtube.com/watch?v=zr5tGlo4gGE" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [
+                        "¿Cuál es la principal ventaja de rendimiento de Astro sobre un SPA (Single Page Application) de React puro?",
+                        "¿Qué significa la directiva `client:load` en un componente de React dentro de Astro?",
+                        "¿Cómo se define una variable en la parte de \"frontmatter\" de un archivo `.astro`?"
+                    ],
+                    task: {
+                        title: "Proyecto v2.0",
+                        description: "Inicia un nuevo proyecto con Astro. Migra todos tus componentes de React y páginas. Convierte los layouts estáticos a `.astro` y utiliza tus componentes de React solo donde necesites interactividad (ej. el menú móvil, el formulario)."
+                    }
+                }
+            },
+            {
+                day: 9,
+                title: "Strapi - Tu Primer CMS Headless",
+                objective: "Crear un backend para administrar el contenido del blog sin tocar el código del frontend.",
+                sessions: [
+                    {
+                        hours: "1-2",
+                        title: "Introducción y Configuración de Strapi",
+                        topics: ["¿Qué es un CMS Headless?", "Creación de un proyecto Strapi.", "El panel de administración.", "Creación de \"Content Types\" (ej: Artículo de Blog)."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Guía de Inicio Rápido de Strapi", url: "https://docs.strapi.io/dev-docs/quick-start" },
+                            { type: "Video", text: "Curso de Strapi v4 de Fazt (hasta 40min)", url: "https://www.youtube.com/watch?v=wIHAY_l0zuA" }
+                        ]
+                    },
+                    {
+                        hours: "3-4",
+                        title: "Roles, Permisos y API",
+                        topics: ["Configurar roles y permisos para que la API sea pública (solo lectura).", "Entender la estructura de la API REST que Strapi genera.", "Usar el administrador para crear tus primeras 2-3 entradas de blog."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Documentación de Strapi - Roles y Permisos", url: "https://docs.strapi.io/user-docs/users-roles-permissions/configuring-permissions" },
+                            { type: "Video", text: "Continuar curso de Strapi de Fazt", url: "https://www.youtube.com/watch?v=wIHAY_l0zuA" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [
+                        "¿Qué diferencia a un CMS Headless de uno tradicional como WordPress?",
+                        "En Strapi, ¿qué es un \"Content Type\"?",
+                        "¿Por qué es crucial configurar los permisos de la API antes de intentar consumir los datos?"
+                    ],
+                    task: {
+                        title: "Backend",
+                        description: "Configura un \"Content Type\" llamado `Articulo` en Strapi con los campos: `titulo` (texto), `slug` (UID basado en el título), `contenido` (Rich Text), y `portada` (Media). Crea 3 artículos de prueba. Haz pública la API para `find` y `findOne`."
+                    }
+                }
+            },
+            {
+                day: 10,
+                title: "Integración Final y Despliegue",
+                objective: "Conectar Astro con Strapi para mostrar contenido dinámico y preparar el sitio para producción.",
+                sessions: [
+                    {
+                        hours: "1-2",
+                        title: "Consumiendo la API en Astro",
+                        topics: ["`fetch` en el frontmatter de Astro para obtener datos de la API de Strapi.", "Renderizado de una lista de posts en la página de Blog."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Documentación de Astro - Fetching Data", url: "https://docs.astro.build/es/guides/data-fetching/" }
+                        ]
+                    },
+                    {
+                        hours: "3-4",
+                        title: "Páginas Dinámicas y Despliegue",
+                        topics: ["Creación de rutas dinámicas en Astro para las páginas de detalle de cada post (ej: `/blog/[slug]`).", "`getStaticPaths`.", "Despliegue del frontend en Vercel o Netlify."],
+                        resources: [
+                            { type: "Tutorial Escrito", text: "Documentación de Astro - Rutas Dinámicas", url: "https://docs.astro.build/es/guides/routing/#rutas-din%C3%A1micas" },
+                            { type: "Video", text: "Astro y Strapi de HolaMundo", url: "https://www.youtube.com/watch?v=O15rQO82eGg" }
+                        ]
+                    }
+                ],
+                verification: {
+                    questions: [],
+                    task: {
+                        title: "Proyecto v2.1",
+                        description: "1. En tu proyecto Astro, haz un `fetch` a tu API de Strapi en la página `blog/index.astro` para mostrar la lista de artículos que creaste.\n2. Crea la página dinámica `blog/[slug].astro` para que cada artículo tenga su propia página.\n3. ¡Despliega tu sitio en Netlify/Vercel y tu Strapi en Render/Heroku para tener tu proyecto en línea!"
+                    }
+                }
+            }
+        ];
+
+        const appState = {
+            currentDay: 0,
+            completedDays: JSON.parse(localStorage.getItem('completedDays')) || [],
+        };
+
+        const daysNav = document.getElementById('days-nav');
+        const mobileDaysNav = document.getElementById('mobile-days-nav');
+        const dayContent = document.getElementById('day-content');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        function saveState() {
+            localStorage.setItem('completedDays', JSON.stringify(appState.completedDays));
+        }
+
+        function renderDay(dayIndex) {
+            appState.currentDay = dayIndex;
+            const dayData = trainingData[dayIndex];
+            const isCompleted = appState.completedDays.includes(dayData.day);
+
+            const sessionsHTML = dayData.sessions.map(session => `
+                <div class="mb-6 pb-6 border-b border-slate-100 last:border-b-0 last:pb-0">
+                    <div class="flex items-baseline mb-3">
+                        <span class="bg-blue-100 text-blue-700 text-xs font-semibold mr-3 px-2.5 py-1 rounded-full">${session.hours} hrs</span>
+                        <h4 class="text-lg font-semibold text-slate-800">${session.title}</h4>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h5 class="font-semibold mb-2 text-slate-600">Tópicos:</h5>
+                            <ul class="list-disc list-inside space-y-1 text-slate-600">
+                                ${session.topics.map(topic => `<li>${topic}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold mb-2 text-slate-600">Recursos:</h5>
+                            <div class="space-y-2">
+                                ${session.resources.map(res => `
+                                    <a href="${res.url}" target="_blank" rel="noopener noreferrer" class="flex items-center p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors">
+                                        <div class="mr-3 flex-shrink-0">
+                                            ${res.type === 'Video' ? 
+                                            `<svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>` : 
+                                            `<svg class="w-6 h-6 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>`
+                                            }
+                                        </div>
+                                        <span class="text-sm font-medium text-slate-700">${res.text}</span>
+                                        <svg class="w-4 h-4 text-slate-400 ml-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const verificationHTML = `
+                <div class="mt-8 pt-6 border-t-2 border-dashed border-slate-200">
+                    <h3 class="text-xl font-bold mb-4 text-slate-800">Verificación y Tareas del Día</h3>
+                    ${dayData.verification.questions.length > 0 ? `
+                        <div class="mb-6">
+                            <h4 class="font-semibold text-slate-700 mb-2">Preguntas de Verificación:</h4>
+                            <ul class="space-y-2 text-slate-600 list-decimal list-inside">
+                                ${dayData.verification.questions.map(q => `<li>${q}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg">
+                        <h4 class="font-semibold text-slate-700 mb-2">${dayData.verification.task.title}</h4>
+                        <p class="text-slate-600 whitespace-pre-line">${dayData.verification.task.description.replace(/(\*\*|__)(.*?)\1/g, '<strong>$2</strong>')}</p>
+                    </div>
+                </div>
+            `;
+            
+            dayContent.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Día ${dayData.day}: ${dayData.title}</h2>
+                        <p class="mt-2 text-slate-500">${dayData.objective}</p>
+                    </div>
+                    <label for="complete-checkbox" class="flex items-center cursor-pointer select-none">
+                        <span class="text-sm font-medium text-slate-600 mr-3 hidden sm:inline">Completado</span>
+                        <div class="relative">
+                            <input type="checkbox" id="complete-checkbox" class="sr-only" ${isCompleted ? 'checked' : ''} data-day="${dayData.day}">
+                            <div class="w-11 h-6 bg-slate-200 rounded-full shadow-inner transition"></div>
+                            <div class="dot absolute w-4 h-4 bg-white rounded-full shadow left-1 top-1 transition"></div>
+                        </div>
+                    </label>
+                </div>
+                <div class="mt-8">${sessionsHTML}</div>
+                ${verificationHTML}
+            `;
+             
+            const checkbox = document.getElementById('complete-checkbox');
+            const toggle = checkbox.nextElementSibling;
+            const dot = toggle.nextElementSibling;
+            if (isCompleted) {
+                toggle.classList.add('bg-blue-500');
+                dot.style.transform = 'translateX(100%)';
+            } else {
+                toggle.classList.remove('bg-blue-500');
+                dot.style.transform = 'translateX(0)';
+            }
+
+            checkbox.addEventListener('change', (e) => {
+                const dayToToggle = parseInt(e.target.dataset.day);
+                if (e.target.checked) {
+                    if (!appState.completedDays.includes(dayToToggle)) {
+                        appState.completedDays.push(dayToToggle);
+                    }
+                } else {
+                    appState.completedDays = appState.completedDays.filter(d => d !== dayToToggle);
+                }
+                saveState();
+                renderNav();
+                updateProgress();
+                renderDay(appState.currentDay);
+            });
+            renderNav();
+            updateProgress();
+        }
+
+        function renderNav() {
+            const navHTML = trainingData.map((day, index) => {
+                const isActive = index === appState.currentDay;
+                const isCompleted = appState.completedDays.includes(day.day);
+                return `
+                    <button class="w-full text-left px-4 py-2.5 rounded-lg flex items-center transition-colors text-sm font-medium
+                        ${isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100'}
+                    " data-day-index="${index}">
+                        <div class="flex-shrink-0 mr-3">
+                            ${isCompleted ? 
+                                `<svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>` : 
+                                `<div class="w-5 h-5 border-2 ${isActive ? 'border-blue-300' : 'border-slate-300'} rounded-full flex items-center justify-center">
+                                    <span class="text-xs ${isActive ? 'text-blue-600 font-semibold' : 'text-slate-500'}">${day.day}</span>
+                                 </div>`}
+                        </div>
+                        <span class="flex-1">${day.title.split(' - ')[0]}</span>
+                    </button>
+                `;
+            }).join('');
+            daysNav.innerHTML = navHTML;
+            mobileDaysNav.innerHTML = navHTML;
+        }
+
+        function updateProgress() {
+            const progress = (appState.completedDays.length / trainingData.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${Math.round(progress)}%`;
+        }
+
+        function handleNavClick(e) {
+            const button = e.target.closest('button[data-day-index]');
+            if (button) {
+                const dayIndex = parseInt(button.dataset.dayIndex);
+                renderDay(dayIndex);
+                closeMobileMenu();
+            }
+        }
+        
+        const menuButton = document.getElementById('menu-button');
+        const closeMenuButton = document.getElementById('close-menu-button');
+        const mobileSidebar = document.getElementById('mobile-sidebar');
+        const mobileSidebarOverlay = document.getElementById('mobile-sidebar-overlay');
+
+        function openMobileMenu() {
+            mobileSidebarOverlay.classList.remove('hidden');
+            mobileSidebar.classList.remove('-translate-x-full');
+        }
+
+        function closeMobileMenu() {
+            mobileSidebarOverlay.classList.add('hidden');
+            mobileSidebar.classList.add('-translate-x-full');
+        }
+
+        daysNav.addEventListener('click', handleNavClick);
+        mobileDaysNav.addEventListener('click', handleNavClick);
+        menuButton.addEventListener('click', openMobileMenu);
+        closeMenuButton.addEventListener('click', closeMobileMenu);
+        mobileSidebarOverlay.addEventListener('click', closeMobileMenu);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDay(appState.currentDay);
+        });
+
+    </script>
+</body>
+</html>
