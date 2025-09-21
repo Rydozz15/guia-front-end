@@ -108,9 +108,9 @@
                 ],
                 verification: {
                     questions: [
-                        "¿Para qué sirve la etiqueta `head` y qué tipo de información contiene?",
-                        "¿Cuál es la diferencia semántica entre un `section` y un `div`?",
-                        "¿Qué atributo del `a` es obligatorio para que el enlace funcione?"
+                        "¿Para qué sirve la etiqueta `<head>` y qué tipo de información contiene?",
+                        "¿Cuál es la diferencia semántica entre un `<section>` y un `<div>`?",
+                        "¿Qué atributo del `<a>` es obligatorio para que el enlace funcione?"
                     ],
                     task: {
                         title: "Proyecto v0.1",
@@ -442,6 +442,25 @@
             localStorage.setItem('completedDays', JSON.stringify(appState.completedDays));
         }
 
+        function formatRichText(text) {
+            if (!text) return '';
+            // Split by backticks to handle code blocks separately from plain text
+            const parts = text.split('`');
+            const processedParts = parts.map((part, index) => {
+                if (index % 2 === 0) {
+                    // Plain text part: escape HTML and then process markdown for bold
+                    let processedText = part.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    processedText = processedText.replace(/(\*\*|__)(.*?)\1/g, '<strong>$2</strong>');
+                    return processedText;
+                } else {
+                    // Code part: escape HTML and wrap in <code> tags
+                    const escapedCode = part.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    return `<code class="bg-slate-100 text-slate-700 px-1 py-0.5 rounded text-sm font-mono">${escapedCode}</code>`;
+                }
+            });
+            return processedParts.join('');
+        }
+
         function renderDay(dayIndex) {
             appState.currentDay = dayIndex;
             const dayData = trainingData[dayIndex];
@@ -457,7 +476,7 @@
                         <div>
                             <h5 class="font-semibold mb-2 text-slate-600">Tópicos:</h5>
                             <ul class="list-disc list-inside space-y-1 text-slate-600">
-                                ${session.topics.map(topic => `li>${topic}</li`).join('')}
+                                ${session.topics.map(topic => `<li>${formatRichText(topic)}</li>`).join('')}
                             </ul>
                         </div>
                         <div>
@@ -467,8 +486,8 @@
                                     <a href="${res.url}" target="_blank" rel="noopener noreferrer" class="flex items-center p-3 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors">
                                         <div class="mr-3 flex-shrink-0">
                                             ${res.type === 'Video' ? 
-                                            `svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg` : 
-                                            `svg class="w-6 h-6 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg`
+                                            `<svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>` : 
+                                            `<svg class="w-6 h-6 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>`
                                             }
                                         </div>
                                         <span class="text-sm font-medium text-slate-700">${res.text}</span>
@@ -488,34 +507,15 @@
                         <div class="mb-6">
                             <h4 class="font-semibold text-slate-700 mb-2">Preguntas de Verificación:</h4>
                             <ul class="space-y-2 text-slate-600 list-decimal list-inside">
-                                ${dayData.verification.questions.map(q => `li>${q}</li`).join('')}
+                                ${dayData.verification.questions.map(q => `<li>${formatRichText(q)}</li>`).join('')}
                             </ul>
                         </div>
                     ` : ''}
                     <div class="bg-slate-50 border border-slate-200 p-4 rounded-lg">
                         <h4 class="font-semibold text-slate-700 mb-2">${dayData.verification.task.title}</h4>
-                        <p class="text-slate-600 whitespace-pre-line">${dayData.verification.task.description.replace(/(\*\*|__)(.*?)\1/g, '<strong>$2</strong>')}</p>
+                        <p class="text-slate-600 whitespace-pre-line">${formatRichText(dayData.verification.task.description)}</p>
                     </div>
                 </div>
-            `;
-            
-            dayContent.innerHTML = `
-                <div class="flex justify-between items-start mb-4">
-                    <div>
-                        <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Día ${dayData.day}: ${dayData.title}</h2>
-                        <p class="mt-2 text-slate-500">${dayData.objective}</p>
-                    </div>
-                    <label for="complete-checkbox" class="flex items-center cursor-pointer select-none">
-                        <span class="text-sm font-medium text-slate-600 mr-3 hidden sm:inline">Completado</span>
-                        <div class="relative">
-                            <input type="checkbox" id="complete-checkbox" class="sr-only" ${isCompleted ? 'checked' : ''} data-day="${dayData.day}">
-                            <div class="w-11 h-6 bg-slate-200 rounded-full shadow-inner transition"></div>
-                            <div class="dot absolute w-4 h-4 bg-white rounded-full shadow left-1 top-1 transition"></div>
-                        </div>
-                    </label>
-                </div>
-                <div class="mt-8">${sessionsHTML}</div>
-                ${verificationHTML}
             `;
              
             const checkbox = document.getElementById('complete-checkbox');
@@ -557,10 +557,10 @@
                     " data-day-index="${index}">
                         <div class="flex-shrink-0 mr-3">
                             ${isCompleted ? 
-                                `svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg` : 
-                                `div class="w-5 h-5 border-2 ${isActive ? 'border-blue-300' : 'border-slate-300'} rounded-full flex items-center justify-center">
+                                `<svg class="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>` : 
+                                `<div class="w-5 h-5 border-2 ${isActive ? 'border-blue-300' : 'border-slate-300'} rounded-full flex items-center justify-center">
                                     <span class="text-xs ${isActive ? 'text-blue-600 font-semibold' : 'text-slate-500'}">${day.day}</span>
-                                 </div`}
+                                 </div>`}
                         </div>
                         <span class="flex-1">${day.title.split(' - ')[0]}</span>
                     </button>
